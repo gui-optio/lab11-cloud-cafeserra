@@ -13,4 +13,6 @@ docker build -t cafeserra .
 docker run -d -p 8080:80 cafeserra
 ```
 
-Aluno: Guilherme Melo Freitas - RA 26175093
+Dupla:
+- Guilherme Melo Freitas - RA 26175093
+- Caio Cabral Pinto
