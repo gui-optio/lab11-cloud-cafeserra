@@ -1,0 +1,39 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Build da imagem
+        run: docker build -t cafeserra .
+
+      - name: Testar o container
+        run: |
+          docker run -d -p 8080:80 cafeserra
+          sleep 3
+          curl -f http://localhost:8080
+
+  cd:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy na EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            rm -rf lab11-cloud-cafeserra
+            git clone https://github.com/gui-optio/lab11-cloud-cafeserra.git
+            cd lab11-cloud-cafeserra
+            docker build -t cafeserra .
+            docker rm -f cafeserra || true
+            docker run -d --name cafeserra --restart always -p 80:80 cafeserra
